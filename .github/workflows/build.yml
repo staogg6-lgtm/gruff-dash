@@ -48,19 +48,29 @@ jobs:
           sed -i "s#</application>#<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\"/></application>#" $M
           grep -c APPLICATION_ID $M
 
-      - name: Build debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gruff-dash-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Publish APK to apk-out branch
+      - name: Sign and build release AAB
+        env:
+          KEY_PASSPHRASE: ${{ secrets.KEY_PASSPHRASE }}
         run: |
-          mkdir /tmp/o && cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/o/gruff-dash.apk
+          test -n "$KEY_PASSPHRASE" || { echo "Add the KEY_PASSPHRASE secret in repo Settings > Secrets > Actions"; exit 1; }
+          openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KEY_PASSPHRASE -in upload.jks.enc -out android/app/upload.jks
+          cat >> android/app/build.gradle <<EOF2
+          android {
+              signingConfigs { release {
+                  storeFile file('upload.jks'); storePassword System.getenv('KEY_PASSPHRASE')
+                  keyAlias 'gruffdash'; keyPassword System.getenv('KEY_PASSPHRASE')
+              } }
+              buildTypes { release { signingConfig signingConfigs.release } }
+          }
+          EOF2
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          cd android && ./gradlew bundleRelease assembleDebug
+
+      - name: Publish to apk-out branch
+        run: |
+          mkdir /tmp/o && cp android/app/build/outputs/bundle/release/app-release.aab /tmp/o/gruff-dash.aab
+          cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/o/gruff-dash.apk
           cd /tmp/o && git init -q && git checkout -q -b apk-out
           git config user.email a@b.c && git config user.name bot
-          git add . && git commit -qm apk
+          git add . && git commit -qm build
           git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} apk-out
