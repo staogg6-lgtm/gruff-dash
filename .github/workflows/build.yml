@@ -10,6 +10,9 @@ env:
   # Until you do, Google's public TEST app ID is used (test ads only, no money).
   ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-3940256099942544~3347511713' }}
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -53,3 +56,11 @@ jobs:
         with:
           name: gruff-dash-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish APK to apk-out branch
+        run: |
+          mkdir /tmp/o && cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/o/gruff-dash.apk
+          cd /tmp/o && git init -q && git checkout -q -b apk-out
+          git config user.email a@b.c && git config user.name bot
+          git add . && git commit -qm apk
+          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} apk-out
