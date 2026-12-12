@@ -105,7 +105,7 @@ try{bells=+localStorage.getItem('lh_bells')||0;const d=localStorage.getItem('lh_
 function hudR(){$('bt').textContent='Best '+best[ti]+'  •  🔔 '+runBells+(P&&P.sh?'  •  🍀':'')}
 const ADS={native:!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),off:false,n:0,last:Date.now(),claimed:0,A:null,price:'',iap:0,
 // Google's public TEST ad unit IDs. Replace with your own AdMob ad unit IDs before you publish.
-ids:{inter:'ca-app-pub-3940256099942544/1033173712',rew:'ca-app-pub-3940256099942544/5224354917'}};
+ids:{inter:'ca-app-pub-5604123614506690/3380722551',rew:'ca-app-pub-5604123614506690/9287655352'}};
 try{ADS.off=localStorage.getItem('lh_noads')==='1'}catch(e){}
 function setNoAds(){ADS.off=true;try{localStorage.setItem('lh_noads','1')}catch(e){}ui();toast('Ads removed. Thank you!')}
 function mockAd(label){return new Promise(res=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:700 20px sans-serif;gap:14px';let n=3;d.innerHTML='<div>'+label+' (preview only)</div><div id="mc">3</div>';document.body.appendChild(d);const t=setInterval(()=>{n--;d.querySelector('#mc').textContent=n;if(n<=0){clearInterval(t);d.remove();res()}},1000)})}

@@ -8,7 +8,7 @@ on:
 env:
   # Your AdMob APP ID. Set it in GitHub: Settings > Secrets and variables > Actions > Variables > ADMOB_APP_ID.
   # Until you do, Google's public TEST app ID is used (test ads only, no money).
-  ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-3940256099942544~3347511713' }}
+  ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-5604123614506690~2187707189' }}
 
 permissions:
   contents: write
