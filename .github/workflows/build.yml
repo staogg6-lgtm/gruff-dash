@@ -48,6 +48,9 @@ jobs:
           sed -i "s#</application>#<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\"/></application>#" $M
           grep -c APPLICATION_ID $M
 
+      - name: Keep the classes the release build must not strip
+        run: sh keep-rules.sh
+
       - name: Sign and build release AAB
         env:
           KEY_PASSPHRASE: ${{ secrets.KEY_PASSPHRASE }}
