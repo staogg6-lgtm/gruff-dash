@@ -15,6 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         fix: [without-fix, with-fix]
+        admob: ['9.0.0', '9.1.2']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +26,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm install
+      - run: npm install @capacitor-community/admob@${{ matrix.admob }}
       - run: npx cap add android
       - run: npx cap sync android
       - name: Add the AdMob app ID
@@ -34,7 +36,7 @@ jobs:
       - name: Build a release APK (debug-signed, only for this test)
         run: |
           echo 'android { buildTypes { release { signingConfig signingConfigs.debug } } }' >> android/app/build.gradle
-          cd android && ./gradlew assembleRelease
+          cd android && ./gradlew assembleRelease && (./gradlew app:dependencies --configuration releaseRuntimeClasspath | grep -E 'work-runtime:|room-runtime:|play-services-ads:' | sort -u)
       - name: Allow the emulator to use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
